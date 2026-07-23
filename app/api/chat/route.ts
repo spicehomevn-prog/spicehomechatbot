@@ -1,5 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk';
-import { buildGuestPrompt } from '@/lib/prompt';
+import { buildSystemPrompt } from '@/lib/prompt';
 import { PROPERTIES } from '@/lib/properties';
 
 export async function POST(request: Request) {
@@ -16,12 +16,12 @@ export async function POST(request: Request) {
     }
 
     const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
-    const prompt = buildGuestPrompt(prop, message);
 
     const resp = await client.messages.create({
       model: 'claude-haiku-4-5-20251001',
       max_tokens: 4096,
-      messages: [{ role: 'user', content: prompt }],
+      system: buildSystemPrompt(prop),
+      messages: [{ role: 'user', content: message }],
     });
 
     const raw = resp.content[0]?.type === 'text' ? resp.content[0].text : '';
