@@ -1,45 +1,69 @@
 import Anthropic from '@anthropic-ai/sdk';
-import { buildSystemPrompt } from '@/lib/prompt';
-import { PROPERTIES } from '@/lib/properties';
+import { buildSystemPrompt } from '@/lib/prompt.ts';
+import { findBranch, findRoom } from '@/lib/data.ts';
+import type { ApiTurn, Lang } from '@/lib/types.ts';
+
+export const runtime = 'nodejs';
+
+const MAX_TURNS = 20;
+const MAX_CHARS = 2000;
+const LANGS: Lang[] = ['vi', 'en', 'zh', 'ja', 'ko'];
+
+interface Body {
+  branchId?: string;
+  room?: string | null;
+  lang?: string;
+  messages?: ApiTurn[];
+}
 
 export async function POST(request: Request) {
   if (!process.env.ANTHROPIC_API_KEY) {
     return Response.json({ error: 'API key not configured' }, { status: 500 });
   }
 
-  try {
-    const { propId, message } = await request.json() as { propId: string; message: string };
+  let body: Body;
+  try { body = await request.json() as Body; } catch { return Response.json({ error: 'Bad JSON' }, { status: 400 }); }
 
-    const prop = PROPERTIES.find(p => p.id === propId);
-    if (!prop || !message) {
-      return Response.json({ error: 'Missing property or message' }, { status: 400 });
-    }
+  const branch = findBranch(body.branchId);
+  const lang: Lang = LANGS.includes(body.lang as Lang) ? body.lang as Lang : 'vi';
+  const turns = (Array.isArray(body.messages) ? body.messages : [])
+    .filter(m => (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string' && m.content.trim())
+    .map(m => ({ role: m.role, content: m.content.slice(0, MAX_CHARS) }))
+    .slice(-MAX_TURNS);
+  // The API needs the conversation to start with the guest.
+  while (turns.length && turns[0].role !== 'user') turns.shift();
 
-    const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
-
-    const resp = await client.messages.create({
-      model: 'claude-haiku-4-5-20251001',
-      max_tokens: 4096,
-      system: buildSystemPrompt(prop),
-      messages: [{ role: 'user', content: message }],
-    });
-
-    const raw = resp.content[0]?.type === 'text' ? resp.content[0].text : '';
-
-    // Parse JSON from raw
-    let data: { reply?: string; language?: string; searchQuery?: string } = {};
-    try {
-      const txt = raw.trim().replace(/^```(json)?/i, '').replace(/```$/, '').trim();
-      data = JSON.parse(txt);
-    } catch {
-      const m = raw.match(/\{[\s\S]*\}/);
-      if (m) { try { data = JSON.parse(m[0]); } catch { /* fall through */ } }
-    }
-
-    return Response.json({ reply: data.reply || raw, language: data.language || 'vi', searchQuery: data.searchQuery || '' });
-  } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
-    console.error('Chat API error:', message);
-    return Response.json({ error: message }, { status: 500 });
+  if (!branch || !turns.length || turns[turns.length - 1].role !== 'user') {
+    return Response.json({ error: 'Missing branch or message' }, { status: 400 });
   }
+
+  const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
+  const stream = client.messages.stream({
+    model: 'claude-haiku-5-5',
+    max_tokens: 1500,
+    system: buildSystemPrompt(branch, findRoom(branch, body.room), lang),
+    messages: turns,
+  });
+
+  const encoder = new TextEncoder();
+  const readable = new ReadableStream<Uint8Array>({
+    async start(controller) {
+      try {
+        for await (const ev of stream) {
+          if (ev.type === 'content_block_delta' && ev.delta.type === 'text_delta') {
+            controller.enqueue(encoder.encode(ev.delta.text));
+          }
+        }
+        controller.close();
+      } catch (err) {
+        console.error('Chat stream error:', err instanceof Error ? err.message : err);
+        controller.error(err);
+      }
+    },
+    cancel() { stream.abort(); },
+  });
+
+  return new Response(readable, {
+    headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' },
+  });
 }

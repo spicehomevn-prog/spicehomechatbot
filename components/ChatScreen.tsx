@@ -1,139 +1,160 @@
 'use client';
-import { useEffect, useRef } from 'react';
-import type { GuestMessage, GuestProperty, Lang } from '@/lib/types';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { ApiTurn, Branch, ChatMsg, Lang, Room } from '@/lib/types.ts';
+import { UI } from '@/lib/i18n.ts';
+import { parseReply } from '@/lib/reply.ts';
+import { loadChat, saveChat } from '@/lib/storage.ts';
 import MessageBubble from './MessageBubble';
-import LangToggle from './LangToggle';
-
-const AC = '#C4773B';
-
-const T = {
-  vi: {
-    placeholder: 'Hỏi chúng mình bất cứ điều gì…',
-    send: 'Gửi',
-    generating: 'Đang soạn…',
-    change: 'Đổi nhà',
-    empty: 'Hỏi chúng mình về WiFi, nhận phòng, quán ăn, tiện ích hay bất kỳ điều gì bạn cần 😊',
-  },
-  en: {
-    placeholder: 'Ask us anything…',
-    send: 'Send',
-    generating: 'Typing…',
-    change: 'Change',
-    empty: 'Ask us about WiFi, check-in, local food spots, facilities, or anything you need 😊',
-  },
-  zh: {
-    placeholder: '有任何问题都可以问我们…',
-    send: '发送',
-    generating: '正在输入…',
-    change: '切换',
-    empty: '欢迎询问关于WiFi、入住、餐厅、设施或任何您需要的信息 😊',
-  },
-  ja: {
-    placeholder: '何でもお気軽にどうぞ…',
-    send: '送信',
-    generating: '入力中…',
-    change: '変更',
-    empty: 'WiFi・チェックイン・近くの食事・施設など、何でもお聞きください 😊',
-  },
-  ko: {
-    placeholder: '무엇이든 물어보세요…',
-    send: '전송',
-    generating: '입력 중…',
-    change: '변경',
-    empty: 'WiFi, 체크인, 근처 맛집, 시설 등 필요한 것은 무엇이든 물어보세요 😊',
-  },
-};
+import Mascot, { MOOD_MS, type MascotMood } from './Mascot';
+import { IconArrow, IconBack, IconRefresh } from './Icons';
 
 interface Props {
   lang: Lang;
-  prop: GuestProperty;
-  messages: GuestMessage[];
-  draft: string;
-  generating: boolean;
-  scrollRef: React.RefObject<HTMLDivElement>;
-  onDraftChange: (v: string) => void;
-  onSend: () => void;
-  onKey: (e: React.KeyboardEvent<HTMLTextAreaElement>) => void;
-  onChangeProperty: () => void;
-  onChangeLang: (l: Lang) => void;
+  branch: Branch;
+  room: Room | null;
+  onBack: () => void;
 }
 
-export default function ChatScreen({ lang, prop, messages, draft, generating, scrollRef, onDraftChange, onSend, onKey, onChangeProperty, onChangeLang }: Props) {
-  const t = T[lang];
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
+const uid = () => Math.random().toString(36).slice(2, 10);
+
+export default function ChatScreen({ lang, branch, room, onBack }: Props) {
+  const t = UI[lang];
+  const [msgs, setMsgs] = useState<ChatMsg[]>(() => loadChat(branch.id));
+  const [draft, setDraft] = useState('');
+  const [busy, setBusy] = useState(false);
+  const scroller = useRef<HTMLDivElement>(null);
+  const input = useRef<HTMLTextAreaElement>(null);
+  const abort = useRef<AbortController | null>(null);
+  const [oneShot, setOneShot] = useState<'wave' | 'happy' | null>('wave');
+  const mood: MascotMood = oneShot ?? (busy ? 'think' : 'idle');
 
   useEffect(() => {
-    const el = textareaRef.current;
+    if (!oneShot) return;
+    const id = setTimeout(() => setOneShot(null), MOOD_MS[oneShot]);
+    return () => clearTimeout(id);
+  }, [oneShot]);
+
+  useEffect(() => { saveChat(branch.id, msgs); }, [branch.id, msgs]);
+  useEffect(() => { scroller.current?.scrollTo({ top: scroller.current.scrollHeight }); }, [msgs]);
+  useEffect(() => () => abort.current?.abort(), []);
+  useEffect(() => {
+    const el = input.current;
     if (!el) return;
     el.style.height = 'auto';
     el.style.height = Math.min(el.scrollHeight, 130) + 'px';
   }, [draft]);
 
-  const sendBg = generating ? '#C9B6A2' : AC;
+  const patch = (id: string, p: Partial<ChatMsg>) => setMsgs(prev => prev.map(m => (m.id === id ? { ...m, ...p } : m)));
+
+  const send = useCallback(async (textIn?: string) => {
+    const text = (textIn ?? draft).trim();
+    if (!text || busy) return;
+    const guest: ChatMsg = { id: uid(), role: 'guest', text };
+    const botId = uid();
+    const history: ApiTurn[] = [...msgs.filter(m => !m.error && m.text), guest].map(m => ({
+      role: m.role === 'guest' ? 'user' : 'assistant',
+      content: m.text,
+    }));
+    setMsgs(prev => [...prev, guest, { id: botId, role: 'bot', text: '', streaming: true }]);
+    setDraft('');
+    setBusy(true);
+
+    const ctrl = new AbortController();
+    abort.current = ctrl;
+    let raw = '';
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ branchId: branch.id, room: room?.no ?? null, lang, messages: history }),
+        signal: ctrl.signal,
+      });
+      if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
+      const reader = res.body.getReader();
+      const dec = new TextDecoder();
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        raw += dec.decode(value, { stream: true });
+        patch(botId, { text: parseReply(raw, false).text });
+      }
+      const r = parseReply(raw, true);
+      if (!r.text && !r.video) throw new Error('empty reply');
+      patch(botId, { text: r.text, searchQuery: r.searchQuery || undefined, video: r.video, streaming: false });
+      setOneShot('happy');
+    } catch (err) {
+      if ((err as Error).name === 'AbortError') return;
+      const partial = parseReply(raw, true).text;
+      patch(botId, { text: partial ? `${partial}\n\n${t.error}` : t.error, streaming: false, error: true });
+    } finally {
+      setBusy(false);
+      abort.current = null;
+    }
+  }, [draft, busy, msgs, branch.id, room, lang, t.error]);
+
+  const newChat = () => { abort.current?.abort(); setBusy(false); setMsgs([]); setOneShot('wave'); input.current?.focus(); };
 
   return (
-    <div className="fullh" style={{ display: 'flex', flexDirection: 'column', background: '#FAFAF8', fontFamily: 'Inter, sans-serif' }}>
-      {/* Header */}
-      <div style={{ background: '#1A1A18', padding: '14px 20px', display: 'flex', alignItems: 'center', gap: 12, borderBottom: `2px solid ${AC}` }}>
-        <div style={{ width: 36, height: 36, borderRadius: 999, background: AC, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
-            <img src="/logo/mark-reverse.svg" alt="SpiceHome" style={{ width: 22, height: 22 }} />
+    <main className="fullh mx-auto flex max-w-md flex-col bg-bg sm:border-x sm:border-line">
+      <header className="flex flex-none items-center gap-2.5 border-b border-line bg-surface px-3 pb-2.5 pt-[max(0.625rem,env(safe-area-inset-top))]">
+        <button type="button" onClick={onBack} aria-label={t.back} className="tap flex h-11 w-11 items-center justify-center rounded-full border border-line text-ink hover:border-accent hover:text-accent">
+          <IconBack size={18} />
+        </button>
+        <span className="flex h-11 w-11 flex-none items-end justify-center overflow-hidden rounded-full bg-accent-soft"><Mascot mood={mood} size={44} className="translate-y-0.5" /></span>
+        <div className="min-w-0 flex-1">
+          <div className="truncate text-[14px] font-semibold text-dark">{t.assistant}</div>
+          <div className="flex items-center gap-1.5 truncate text-[11.5px] text-[#5E9E6E]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#5E9E6E]" />
+            <span className="sr-only">{t.online} · </span>{branch.short[lang]}{room ? ` · ${t.room} ${room.no}` : ''}
           </div>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: 14, fontWeight: 700, color: '#fff', lineHeight: 1.2 }}>{prop.name}</div>
-          <div style={{ fontSize: 11, color: 'rgba(255,255,255,.45)', marginTop: 1 }}>SpiceHome · Trợ lý ảo 24/7</div>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flex: 'none' }}>
-          <div
-            onClick={onChangeProperty}
-            className="hov"
-            style={{ cursor: 'pointer', border: '1px solid rgba(255,255,255,.2)', color: 'rgba(255,255,255,.7)', padding: '6px 10px', font: '500 11px Inter, sans-serif', transition: 'all .15s' }}
-          >
-            {t.change}
-          </div>
-          <LangToggle lang={lang} onChangeLang={onChangeLang} theme="dark" />
-        </div>
-      </div>
-
-      {/* Message list */}
-      <div
-        ref={scrollRef}
-        className="scroll"
-        style={{ flex: 1, overflowY: 'auto', padding: '20px 16px', display: 'flex', flexDirection: 'column', gap: 14 }}
-      >
-        {messages.length === 0 ? (
-          <div style={{ margin: 'auto', textAlign: 'center', maxWidth: 340, padding: '40px 0' }}>
-            <div style={{ width: 52, height: 52, borderRadius: 999, background: `rgba(196,119,59,.1)`, border: `1px solid rgba(196,119,59,.25)`, display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 18px' }}>
-                <img src="/logo/mark.svg" alt="SpiceHome" style={{ width: 32, height: 32 }} />
-              </div>
-            <div style={{ fontFamily: "'Playfair Display', serif", fontSize: 18, color: '#1A1A18', marginBottom: 8 }}>SpiceHome</div>
-            <div style={{ fontSize: 13, color: '#7A7A72', lineHeight: 1.6 }}>{t.empty}</div>
-          </div>
-        ) : (
-          messages.map(m => <MessageBubble key={m.id} m={m} lang={lang} />)
+        {msgs.length > 0 && (
+          <button type="button" onClick={newChat} aria-label={t.newChat} title={t.newChat} className="tap flex h-11 w-11 items-center justify-center rounded-full text-muted hover:bg-bg hover:text-accent">
+            <IconRefresh size={18} />
+          </button>
         )}
+      </header>
+
+      <div ref={scroller} className="thin-scroll flex flex-1 flex-col gap-3 overflow-y-auto px-3.5 py-4" aria-live="polite">
+        <div className="flex items-end gap-1 self-start">
+          <Mascot mood={mood} size={104} className="-mb-1 -ml-2 flex-none" />
+          <div className="mb-3 max-w-[230px] rounded-[18px] rounded-bl-[5px] border border-line bg-surface px-4 py-2.5 text-[14px] leading-relaxed text-ink">{t.botHello}</div>
+        </div>
+        {msgs.length === 0 && (
+          <div className="flex flex-wrap gap-2">
+            {[t.chip1, t.chip2, t.chip3].map(c => (
+              <button key={c} type="button" onClick={() => send(c)} className="tap min-h-[40px] rounded-full border border-accent/45 bg-accent-soft px-3.5 text-left text-[13px] font-medium text-accent-hover hover:border-accent">
+                {c}
+              </button>
+            ))}
+          </div>
+        )}
+        {msgs.map(m => <MessageBubble key={m.id} m={m} lang={lang} />)}
       </div>
 
-      {/* Composer */}
-      <div style={{ padding: '12px 16px', borderTop: '1px solid #E8E4DC', background: '#fff' }}>
-        <div style={{ display: 'flex', gap: 10, alignItems: 'flex-end' }}>
-          <textarea
-            ref={textareaRef}
-            value={draft}
-            onChange={e => onDraftChange(e.target.value)}
-            onKeyDown={onKey}
-            placeholder={t.placeholder}
-            rows={1}
-            style={{ flex: 1, minHeight: 44, maxHeight: 130, border: '1px solid #E8E4DC', background: '#FAFAF8', padding: '11px 13px', fontSize: 14, lineHeight: 1.5, color: '#2C2C2A', resize: 'none', overflow: 'auto', borderRadius: 22, fontFamily: 'Inter, sans-serif' }}
-          />
-          <div
-            onClick={onSend}
-            className="hovd"
-            style={{ cursor: 'pointer', background: sendBg, color: '#fff', width: 44, height: 44, borderRadius: 999, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20, flex: 'none', transition: 'background .2s' }}
-          >
-            ›
-          </div>
-        </div>
-      </div>
-    </div>
+      <form
+        className="flex flex-none items-end gap-2.5 border-t border-line bg-surface px-3 pb-[max(0.875rem,env(safe-area-inset-bottom))] pt-2.5"
+        onSubmit={e => { e.preventDefault(); send(); }}
+      >
+        <textarea
+          ref={input}
+          value={draft}
+          onChange={e => setDraft(e.target.value)}
+          onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(); } }}
+          placeholder={t.chatPlaceholder}
+          rows={1}
+          aria-label={t.chatPlaceholder}
+          className="max-h-[130px] min-h-[46px] flex-1 resize-none rounded-[23px] border border-line bg-bg px-4 py-3 text-[16px] leading-snug text-ink outline-none placeholder:text-[#9C9488] focus:border-accent/60"
+        />
+        <button
+          type="submit"
+          disabled={busy || !draft.trim()}
+          aria-label={t.send}
+          className="tap flex h-[46px] w-[46px] flex-none items-center justify-center rounded-full bg-accent text-white hover:bg-accent-hover disabled:bg-[#D9C7B5]"
+        >
+          <IconArrow size={18} />
+        </button>
+      </form>
+    </main>
   );
 }

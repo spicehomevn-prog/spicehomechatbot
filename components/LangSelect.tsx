@@ -1,69 +1,34 @@
 'use client';
-import type { Lang } from '@/lib/types';
-
-const AC = '#C4773B';
+import type { Lang } from '@/lib/types.ts';
+import { LANGS } from '@/lib/i18n.ts';
 
 export default function LangSelect({ onSelect }: { onSelect: (lang: Lang) => void }) {
   return (
-    <div className="fullh" style={{ minHeight: 560, background: '#1A1A18', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 32, fontFamily: 'Inter, sans-serif', overflow: 'hidden' }}>
-      <div style={{ textAlign: 'center', maxWidth: 420, width: '100%' }}>
-
-        {/* Icon */}
-        <div className="lfade1" style={{ position: 'relative', width: 76, height: 76, margin: '0 auto 32px' }}>
-          <span style={{ position: 'absolute', inset: 0, borderRadius: 999, border: `1px solid rgba(196,119,59,.4)`, animation: 'ring 2.8s ease-out infinite' }} />
-          <span style={{ position: 'absolute', inset: 0, borderRadius: 999, border: `1px solid rgba(196,119,59,.4)`, animation: 'ring 2.8s ease-out 1.4s infinite' }} />
-          <div style={{ position: 'absolute', inset: 0, borderRadius: 999, background: AC, display: 'flex', alignItems: 'center', justifyContent: 'center', animation: 'breathe 2.8s ease-in-out infinite' }}>
-            <img src="/logo/mark-reverse.svg" alt="SpiceHome" style={{ width: 42, height: 42 }} />
-          </div>
+    <main className="fullh flex min-h-[600px] flex-col items-center overflow-y-auto bg-bg px-7 pb-6 pt-[max(3.5rem,env(safe-area-inset-top))] text-center">
+      <div className="flex w-full max-w-sm flex-1 flex-col items-center">
+        <div className="mb-8 mt-4 flex h-[76px] w-[76px] animate-rise items-center justify-center rounded-full bg-accent shadow-[0_0_0_10px_rgba(196,119,59,.10),0_0_0_22px_rgba(196,119,59,.05)]">
+          <img src="/logo/mark-reverse.svg" alt="SpiceHome" width={42} height={42} />
         </div>
+        <div className="animate-rise text-[11px] font-semibold uppercase tracking-[.24em] text-accent [animation-delay:.08s]">SpiceHome</div>
+        <h1 className="mt-3 animate-rise font-serif text-[30px] leading-tight text-dark [animation-delay:.12s]">Chọn ngôn ngữ</h1>
+        <p className="mb-8 mt-1 animate-rise font-serif text-xl italic text-muted [animation-delay:.16s]">Choose your language</p>
 
-        {/* SpiceHome label */}
-        <div className="lfade1" style={{ font: '500 11px Inter, sans-serif', letterSpacing: '.22em', textTransform: 'uppercase', color: AC, marginBottom: 18 }}>SpiceHome</div>
-
-        {/* Bilingual heading */}
-        <div className="lfade2" style={{ fontFamily: "'Playfair Display', serif", fontSize: 28, color: '#fff', lineHeight: 1.2, marginBottom: 8 }}>
-          Chọn ngôn ngữ
-        </div>
-        <div className="lfade2" style={{ fontFamily: "'Playfair Display', serif", fontStyle: 'italic', fontSize: 20, color: 'rgba(255,255,255,.55)', marginBottom: 10 }}>
-          Choose language
-        </div>
-        <div className="lfade2" style={{ fontSize: 13, color: 'rgba(255,255,255,.38)', marginBottom: 40, letterSpacing: '.04em' }}>
-          Ngôn ngữ giao diện · Interface language
-        </div>
-
-        {/* Language buttons */}
-        <div className="lfade3" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, maxWidth: 360, margin: '0 auto' }}>
-          {([
-            { lang: 'vi', flag: '🇻🇳', label: 'Tiếng Việt' },
-            { lang: 'en', flag: '🇬🇧', label: 'English' },
-            { lang: 'zh', flag: '🇨🇳', label: '中文' },
-            { lang: 'ja', flag: '🇯🇵', label: '日本語' },
-            { lang: 'ko', flag: '🇰🇷', label: '한국어' },
-          ] as const).map(({ lang, flag, label }) => (
+        <div className="grid w-full animate-rise grid-cols-2 gap-3 [animation-delay:.22s]">
+          {LANGS.map(l => (
             <button
-              key={lang}
-              onClick={() => onSelect(lang)}
-              className="langcard"
-              style={{
-                cursor: 'pointer', border: `1px solid rgba(196,119,59,.35)`,
-                background: 'rgba(196,119,59,.08)', color: '#fff',
-                padding: '16px 12px',
-                fontFamily: 'Inter, sans-serif', fontSize: 15, fontWeight: 600,
-                display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 9,
-                boxShadow: '0 4px 20px rgba(0,0,0,.3)',
-                gridColumn: lang === 'ko' ? 'span 2' : undefined,
-              }}
+              key={l.id}
+              type="button"
+              onClick={() => onSelect(l.id)}
+              className={`tap group flex h-[62px] items-center justify-center gap-2.5 rounded-2xl border border-line bg-surface text-[15px] font-semibold text-dark shadow-card hover:border-accent hover:bg-accent-soft hover:text-accent-hover active:border-accent active:bg-accent-soft ${l.id === 'ko' ? 'col-span-2' : ''}`}
             >
-              <span style={{ fontSize: 22 }}>{flag}</span>
-              <span>{label}</span>
+              <span className="flex h-[30px] w-[30px] items-center justify-center rounded-full bg-[#F3EEE6] text-[11px] font-bold text-muted group-hover:bg-accent group-hover:text-white">{l.code}</span>
+              {l.label}
             </button>
           ))}
         </div>
 
-        <div className="lfade3" style={{ fontSize: 11, color: 'rgba(255,255,255,.2)', marginTop: 44 }}>
-          SpiceHome · 124 &amp; 128/4/3 Trần Hữu Trang, Phú Nhuận
-        </div>
+        <p className="mt-auto pt-10 text-[11.5px] text-[#A39C90]">124 &amp; 128/4/3 Trần Hữu Trang, Phú Nhuận</p>
       </div>
-    </div>
+    </main>
   );
 }

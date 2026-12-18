@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#FAFAF8; --dark:#1A1A18; --text:#2C2C2A; --muted:#7A7A72; --ac:#C4773B; --acd:#A8622E; --bd:#E8E4DC; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:#EDE8DF; font-family:Inter, sans-serif; color:var(--text); padding:40px 48px 48px; width:1760px; }
+  h1 { font:600 26px 'Playfair Display', serif; color:var(--dark); margin-bottom:4px; }
+  .sub { font-size:14px; color:var(--muted); margin-bottom:28px; }
+  .row { display:flex; gap:36px; align-items:flex-start; }
+  .col { width:390px; }
+  .cap { font:600 12px Inter; letter-spacing:.14em; text-transform:uppercase; color:var(--ac); margin-bottom:4px; }
+  .capd { font-size:13px; color:var(--muted); margin-bottom:12px; height:36px; line-height:1.4; }
+  .phone { width:390px; height:800px; background:var(--bg); border-radius:44px; border:10px solid #1A1A18; overflow:hidden; position:relative; box-shadow:0 24px 60px rgba(26,26,24,.25); display:flex; flex-direction:column; }
+  .status { height:34px; flex:none; display:flex; justify-content:space-between; align-items:center; padding:0 26px; font:600 13px Inter; color:var(--dark); }
+  .serif { font-family:'Playfair Display', serif; }
+
+  /* lang */
+  .lang { flex:1; display:flex; flex-direction:column; align-items:center; padding:40px 28px 24px; text-align:center; }
+  .logo { width:76px; height:76px; border-radius:99px; background:var(--ac); display:flex; align-items:center; justify-content:center; box-shadow:0 0 0 10px rgba(196,119,59,.10), 0 0 0 22px rgba(196,119,59,.05); margin:18px 0 30px; }
+  .logo img { width:42px; }
+  .brand { font:600 11px Inter; letter-spacing:.24em; text-transform:uppercase; color:var(--ac); margin-bottom:12px; }
+  .lh { font-size:30px; color:var(--dark); line-height:1.15; }
+  .lhi { font-style:italic; font-size:20px; color:var(--muted); margin:4px 0 30px; }
+  .lgrid { display:grid; grid-template-columns:1fr 1fr; gap:12px; width:100%; }
+  .lbtn { background:#fff; border:1px solid var(--bd); border-radius:14px; height:62px; display:flex; align-items:center; justify-content:center; gap:10px; font:600 15px Inter; color:var(--dark); box-shadow:0 2px 8px rgba(26,26,24,.04); }
+  .lbtn.on { border-color:var(--ac); background:#FBF4ED; color:var(--acd); }
+  .lbtn .fl { font:700 11px Inter; width:30px; height:30px; border-radius:99px; background:#F3EEE6; color:var(--muted); display:flex; align-items:center; justify-content:center; } .lbtn.on .fl { background:var(--ac); color:#fff; }
+  .lfoot { margin-top:auto; font-size:11.5px; color:#A39C90; }
+
+  /* home */
+  .hero { height:210px; flex:none; position:relative; background:url(house.jpg) center/cover; }
+  .hero::after { content:''; position:absolute; inset:0; background:linear-gradient(180deg, rgba(26,26,24,.25) 0%, rgba(26,26,24,.05) 40%, rgba(26,26,24,.65) 100%); }
+  .htop { position:absolute; top:12px; left:16px; right:16px; display:flex; justify-content:space-between; align-items:center; z-index:2; }
+  .pill { background:rgba(255,255,255,.92); border-radius:99px; padding:7px 12px; font:600 12px Inter; color:var(--dark); display:flex; gap:6px; align-items:center; }
+  .hmark { display:flex; align-items:center; gap:8px; }
+  .hmark .m { width:32px; height:32px; border-radius:99px; background:var(--ac); display:flex; align-items:center; justify-content:center; }
+  .hmark .m img { width:19px; }
+  .hmark b { font:600 11px Inter; letter-spacing:.2em; color:#fff; }
+  .htxt { position:absolute; left:20px; bottom:34px; z-index:2; color:#fff; }
+  .htxt .g { font-size:28px; line-height:1.1; }
+  .htxt .s { font-size:13px; opacity:.85; margin-top:4px; }
+  .scroll { flex:1; overflow:hidden; padding:0 16px; margin-top:-18px; position:relative; z-index:3; }
+  .roomcard { background:#fff; border:1px solid var(--bd); border-radius:16px; padding:12px 14px; display:flex; align-items:center; gap:12px; box-shadow:0 8px 24px rgba(26,26,24,.10); }
+  .rn { width:46px; height:46px; border-radius:12px; background:#FBF4ED; color:var(--acd); font:700 15px Inter; display:flex; align-items:center; justify-content:center; }
+  .rmeta { flex:1; }
+  .rmeta .a { font:600 14.5px Inter; color:var(--dark); }
+  .rmeta .b { font-size:12px; color:var(--muted); margin-top:2px; }
+  .chg { font:600 12.5px Inter; color:var(--ac); border:1px solid rgba(196,119,59,.4); padding:8px 12px; border-radius:99px; }
+  .wifi { margin-top:12px; background:var(--dark); border-radius:16px; padding:14px 16px; color:#fff; display:flex; align-items:center; gap:12px; }
+  .wifi .ic { width:40px; height:40px; border-radius:12px; background:rgba(196,119,59,.18); display:flex; align-items:center; justify-content:center; }
+  .wifi .t { flex:1; min-width:0; }
+  .wifi .l { font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:#E2A574; }
+  .wifi .n { font:600 14px Inter; margin-top:2px; }
+  .wifi .p { font:500 13px ui-monospace, Consolas, monospace; color:rgba(255,255,255,.75); margin-top:1px; }
+  .copy { background:var(--ac); color:#fff; font:600 12.5px Inter; padding:10px 14px; border-radius:99px; }
+  .sect { font:600 11px Inter; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); margin:18px 2px 10px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .card { background:#fff; border:1px solid var(--bd); border-radius:16px; padding:14px; height:96px; display:flex; flex-direction:column; justify-content:space-between; }
+  .card .ci { width:34px; height:34px; border-radius:10px; background:#FBF4ED; display:flex; align-items:center; justify-content:center; }
+  .card .ct { font:600 14px Inter; color:var(--dark); }
+  .card .cs { font-size:11.5px; color:var(--muted); margin-top:1px; }
+  .askbar { position:absolute; left:12px; right:12px; bottom:14px; background:#fff; border:1px solid var(--bd); border-radius:99px; height:56px; display:flex; align-items:center; padding:0 6px 0 18px; gap:10px; box-shadow:0 10px 30px rgba(26,26,24,.16); z-index:5; }
+  .askbar .ph { flex:1; font-size:14px; color:#9C9488; }
+  .sendb { width:44px; height:44px; border-radius:99px; background:var(--ac); display:flex; align-items:center; justify-content:center; }
+
+  /* sheet */
+  .dim { position:absolute; inset:0; background:rgba(26,26,24,.45); z-index:6; }
+  .sheet { position:absolute; left:0; right:0; bottom:0; background:#fff; border-radius:24px 24px 0 0; z-index:7; padding:10px 20px 26px; }
+  .grab { width:40px; height:5px; border-radius:9px; background:#DDD6CA; margin:0 auto 16px; }
+  .sh { font-size:22px; color:var(--dark); margin-bottom:4px; }
+  .ssub { font-size:13px; color:var(--muted); margin-bottom:16px; }
+  .step { display:flex; gap:12px; padding:12px 0; border-top:1px solid #F0ECE4; }
+  .num { width:26px; height:26px; flex:none; border-radius:99px; background:var(--ac); color:#fff; font:700 12px Inter; display:flex; align-items:center; justify-content:center; }
+  .step .x { font-size:13.5px; line-height:1.5; color:var(--text); }
+  .step .x b { color:var(--dark); }
+  .code { display:inline-block; font:700 15px ui-monospace, Consolas, monospace; background:#FBF4ED; color:var(--acd); padding:3px 8px; border-radius:8px; margin-top:4px; }
+  .vbtn { margin-top:14px; height:48px; border-radius:99px; background:var(--dark); color:#fff; font:600 14px Inter; display:flex; align-items:center; justify-content:center; gap:8px; }
+  .vbtn2 { margin-top:10px; height:48px; border-radius:99px; border:1px solid var(--bd); color:var(--dark); font:600 14px Inter; display:flex; align-items:center; justify-content:center; gap:8px; }
+
+  /* chat */
+  .chead { flex:none; display:flex; align-items:center; gap:10px; padding:8px 14px 12px; border-bottom:1px solid var(--bd); background:#fff; }
+  .back { width:38px; height:38px; border-radius:99px; border:1px solid var(--bd); display:flex; align-items:center; justify-content:center; }
+  .cav { width:36px; height:36px; border-radius:99px; background:var(--ac); display:flex; align-items:center; justify-content:center; }
+  .cav img { width:21px; }
+  .cn { flex:1; }
+  .cn .a { font:600 14px Inter; color:var(--dark); }
+  .cn .b { font-size:11.5px; color:#5E9E6E; display:flex; align-items:center; gap:5px; }
+  .cn .b i { width:7px; height:7px; border-radius:9px; background:#5E9E6E; display:inline-block; }
+  .msgs { flex:1; padding:16px 14px; display:flex; flex-direction:column; gap:12px; overflow:hidden; }
+  .bot { align-self:flex-start; max-width:86%; background:#fff; border:1px solid var(--bd); border-radius:18px 18px 18px 5px; padding:11px 14px; font-size:13.5px; line-height:1.55; }
+  .me { align-self:flex-end; max-width:80%; background:var(--dark); color:#fff; border-radius:18px 18px 5px 18px; padding:11px 14px; font-size:13.5px; line-height:1.5; }
+  .bot a { color:var(--ac); text-decoration:underline; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .chip { border:1px solid rgba(196,119,59,.45); color:var(--acd); background:#FBF4ED; border-radius:99px; padding:8px 12px; font:500 12.5px Inter; }
+  .gbtn { align-self:flex-start; border:1px solid var(--ac); color:var(--ac); border-radius:99px; padding:8px 14px; font:500 12.5px Inter; display:flex; gap:6px; align-items:center; background:#fff; }
+  .comp { flex:none; padding:10px 12px 16px; background:#fff; border-top:1px solid var(--bd); display:flex; gap:10px; align-items:center; }
+  .comp .in { flex:1; height:46px; border-radius:99px; border:1px solid var(--bd); background:var(--bg); padding:0 16px; display:flex; align-items:center; font-size:14px; color:#9C9488; }
+  .cursor { display:inline-block; width:2px; height:14px; background:var(--ac); vertical-align:middle; margin-left:2px; }
+</style>
+</head>
+<body>
+<h1>SpiceHome · Sổ tay khách — mockup giao diện mới</h1>
+<div class="sub">Bản phác để hình dung, chưa phải code thật · điện thoại 375×812 · nền sáng, điểm nhấn cam đất</div>
+
+<div class="row">
+
+  <!-- 1. Language -->
+  <div class="col">
+    <div class="cap">1 · Chọn ngôn ngữ</div>
+    <div class="capd">Chỉ hiện lần đầu mở link. Lần sau khách vào thẳng trang chính.</div>
+    <div class="phone">
+      <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="lang">
+        <div class="logo"><img src="mark-reverse.svg"></div>
+        <div class="brand">SpiceHome</div>
+        <div class="lh serif">Chọn ngôn ngữ</div>
+        <div class="lhi serif">Choose your language</div>
+        <div class="lgrid">
+          <div class="lbtn on"><span class="fl">VI</span>Tiếng Việt</div>
+          <div class="lbtn"><span class="fl">EN</span>English</div>
+          <div class="lbtn"><span class="fl">中</span>中文</div>
+          <div class="lbtn"><span class="fl">JA</span>日本語</div>
+          <div class="lbtn" style="grid-column:span 2"><span class="fl">KO</span>한국어</div>
+        </div>
+        <div class="lfoot">124 &amp; 128/4/3 Trần Hữu Trang, Phú Nhuận</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Home -->
+  <div class="col">
+    <div class="cap">2 · Trang chính</div>
+    <div class="capd">Phòng của khách được nhớ sẵn. WiFi hiện ngay, bấm Copy. Các thẻ bấm một chạm.</div>
+    <div class="phone">
+      <div class="hero">
+        <div class="htop">
+          <div class="hmark"><div class="m"><img src="mark-reverse.svg"></div><b>SPICEHOME</b></div>
+          <div class="pill">VI ▾</div>
+        </div>
+        <div class="htxt"><div class="g serif">Chào bạn 👋</div><div class="s">Chúc bạn một kỳ nghỉ thật thoải mái</div></div>
+      </div>
+      <div class="scroll">
+        <div class="roomcard">
+          <div class="rn">203</div>
+          <div class="rmeta"><div class="a">Cơ sở 1 · Phòng 203</div><div class="b">Giường Queen · 124 Trần Hữu Trang</div></div>
+          <div class="chg">Đổi</div>
+        </div>
+        <div class="wifi">
+          <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E2A574" stroke-width="2" stroke-linecap="round"><path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M8.5 16a5 5 0 0 1 7 0"/><path d="M2 8.8a15 15 0 0 1 20 0"/><circle cx="12" cy="19.5" r="1"/></svg></div>
+          <div class="t"><div class="l">WiFi phòng bạn</div><div class="n">R202</div><div class="p">124tht@saigon</div></div>
+          <div class="copy">Copy</div>
+        </div>
+        <div class="sect">Bạn cần gì?</div>
+        <div class="grid">
+          <div class="card"><div class="ci">🔑</div><div><div class="ct">Nhận phòng</div><div class="cs">Tự nhận phòng 24/24</div></div></div>
+          <div class="card"><div class="ci">🍜</div><div><div class="ct">Ăn gì gần đây</div><div class="cs">Mở cẩm nang ↗</div></div></div>
+          <div class="card"><div class="ci">🧺</div><div><div class="ct">Giặt đồ</div><div class="cs">Miễn phí · lầu 2</div></div></div>
+          <div class="card"><div class="ci">📋</div><div><div class="ct">Nội quy</div><div class="cs">Yên tĩnh sau 22:00</div></div></div>
+          <div class="card"><div class="ci">🚿</div><div><div class="ct">Nước nóng</div><div class="cs">▶ Video hướng dẫn</div></div></div>
+          <div class="card"><div class="ci">💬</div><div><div class="ct">Liên hệ host</div><div class="cs">Zalo · WhatsApp · Gọi</div></div></div>
+        </div>
+      </div>
+      <div class="askbar"><div class="ph">Hỏi trợ lý bất cứ điều gì…</div><div class="sendb"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></div></div>
+    </div>
+  </div>
+
+  <!-- 3. Sheet -->
+  <div class="col">
+    <div class="cap">3 · Bấm thẻ "Nhận phòng"</div>
+    <div class="capd">Thông tin trượt lên từ dưới, không phải hỏi bot. Vuốt xuống để đóng.</div>
+    <div class="phone">
+      <div class="hero" style="height:210px"><div class="htxt"><div class="g serif">Chào bạn 👋</div></div></div>
+      <div class="dim"></div>
+      <div class="sheet">
+        <div class="grab"></div>
+        <div class="sh serif">Nhận phòng</div>
+        <div class="ssub">Cơ sở 1 · 124 Trần Hữu Trang</div>
+        <div class="step"><div class="num">1</div><div class="x"><b>Nhận phòng từ 14:00</b> · trả phòng trước 11:00. Tự nhận phòng 24/24.</div></div>
+        <div class="step"><div class="num">2</div><div class="x"><b>Mã khóa</b> được gửi qua tin nhắn trước ngày bạn đến.</div></div>
+        <div class="step"><div class="num">3</div><div class="x"><b>Hướng dẫn tự nhận phòng 24/24:</b> xem video ngắn bên dưới.<br><span style="color:var(--muted)">Xe máy gửi trong nhà, miễn phí.</span></div></div>
+        <div class="vbtn">▶&nbsp; Xem video hướng dẫn tự nhận phòng</div>
+        <div class="vbtn2">📍&nbsp; Mở Google Maps</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Chat -->
+  <div class="col">
+    <div class="cap">4 · Hỏi trợ lý</div>
+    <div class="capd">Bot nhớ cả cuộc trò chuyện, biết bạn ở phòng 203. Chữ hiện dần khi đang trả lời.</div>
+    <div class="phone">
+      <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="chead">
+        <div class="back"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2C2C2A" stroke-width="2.4" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></div>
+        <div class="cav"><img src="mark-reverse.svg"></div>
+        <div class="cn"><div class="a">Trợ lý SpiceHome</div><div class="b"><i></i>Trực tuyến 24/7 · Phòng 203</div></div>
+      </div>
+      <div class="msgs">
+        <div class="bot">Chào bạn! Mình là trợ lý của SpiceHome. Bạn cần gì cứ hỏi nhé 😊</div>
+        <div class="chips">
+          <div class="chip">Quán ăn sáng gần đây?</div>
+          <div class="chip">Mấy giờ trả phòng?</div>
+          <div class="chip">Đi sân bay bao lâu?</div>
+        </div>
+        <div class="me">Gần nhà có quán bún bò nào ngon không?</div>
+        <div class="bot">Có nè bạn, đi bộ vài phút thôi:<br>• Bún Bò Trang — 84/5 Trần Hữu Trang (6:00–12:00) <a>Bản đồ</a><br>• Phở Tân Hiệp — 122 Lê Văn Sỹ (6:00–23:00) <a>Bản đồ</a><br>Bún Bò Trang bán tới trưa thôi nên bạn ghé sớm nha.</div>
+        <div class="me">Còn quán đó có món chay không?</div>
+        <div class="bot">Quán Bún Bò Trang thì không có món chay bạn ơi. Gần nhà có Quán Chay 120 và Hoa Ưu Đàm, đi bộ được<span class="cursor"></span></div>
+      </div>
+      <div class="comp"><div class="in">Nhập câu hỏi…</div><div class="sendb"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></div></div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
