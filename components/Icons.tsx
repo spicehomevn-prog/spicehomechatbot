@@ -15,6 +15,7 @@ export const IconBowl = (p: P) => <Svg {...p}><path d="M3 11h18a9 9 0 0 1-18 0Z"
 export const IconLaundry = (p: P) => <Svg {...p}><rect x="4" y="3" width="16" height="18" rx="2.5" /><circle cx="12" cy="13" r="4.5" /><path d="M8 6.5h.01M11 6.5h3" /></Svg>;
 export const IconRules = (p: P) => <Svg {...p}><rect x="5" y="4" width="14" height="17" rx="2" /><path d="M9 4V3h6v1" /><path d="M9 10h6M9 14h6M9 18h3" /></Svg>;
 export const IconShower = (p: P) => <Svg {...p}><path d="M12 3c3 4 5.5 6.8 5.5 10a5.5 5.5 0 0 1-11 0C6.5 9.8 9 7 12 3Z" /><path d="M9.5 14a2.5 2.5 0 0 0 2.5 2.5" /></Svg>;
+export const IconSnow = (p: P) => <Svg {...p}><path d="M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17" /><path d="m9 4 3 3 3-3M9 20l3-3 3 3" /></Svg>;
 export const IconChat = (p: P) => <Svg {...p}><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12Z" /></Svg>;
 export const IconWifi = (p: P) => <Svg {...p}><path d="M5 12.5a10 10 0 0 1 14 0" /><path d="M8.5 16a5 5 0 0 1 7 0" /><path d="M2 8.8a15 15 0 0 1 20 0" /><path d="M12 19.5h.01" /></Svg>;
 export const IconArrow = (p: P) => <Svg {...p}><path d="M5 12h14" /><path d="m13 6 6 6-6 6" /></Svg>;

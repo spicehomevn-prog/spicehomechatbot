@@ -1,6 +1,6 @@
 export type Lang = 'vi' | 'en' | 'zh' | 'ja' | 'ko';
 export type BranchId = 'cs1' | 'cs2';
-export type VideoKey = 'cs1-checkin' | 'cs2-checkin' | 'hot-water';
+export type VideoKey = 'cs1-checkin' | 'cs2-checkin' | 'hot-water' | 'aircon';
 
 /** Text in every UI language. */
 export type L = Record<Lang, string>;

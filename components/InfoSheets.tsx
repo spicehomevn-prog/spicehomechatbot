@@ -8,7 +8,7 @@ import Sheet from './Sheet';
 import VideoPlayer from './VideoPlayer';
 import { IconChat, IconMoon, IconPhone, IconPin, IconRules } from './Icons';
 
-export type SheetId = 'checkin' | 'laundry' | 'rules' | 'hotwater' | 'contact';
+export type SheetId = 'checkin' | 'laundry' | 'rules' | 'hotwater' | 'aircon' | 'contact';
 
 interface Props {
   id: SheetId;
@@ -66,6 +66,14 @@ export default function InfoSheet({ id, lang, branch, room, onClose }: Props) {
     return (
       <Sheet title={t.cardHotWater} subtitle={where} {...common}>
         <VideoPlayer video="hot-water" lang={lang} autoPlay />
+      </Sheet>
+    );
+  }
+
+  if (id === 'aircon') {
+    return (
+      <Sheet title={t.cardAircon} subtitle={where} {...common}>
+        <VideoPlayer video="aircon" lang={lang} autoPlay />
       </Sheet>
     );
   }

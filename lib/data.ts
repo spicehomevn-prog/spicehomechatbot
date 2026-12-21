@@ -43,6 +43,16 @@ export const VIDEOS: Record<VideoKey, { driveId: string; title: L }> = {
       ko: '24시간 셀프 체크인 안내',
     },
   },
+  aircon: {
+    driveId: '1y7KbSl4vcxYgW9xTH7dI998miPkI01de',
+    title: {
+      vi: 'Hướng dẫn mở máy lạnh',
+      en: 'How to turn on the air conditioner',
+      zh: '空调使用指南',
+      ja: 'エアコンの使い方',
+      ko: '에어컨 사용 방법',
+    },
+  },
   'hot-water': {
     driveId: '1G9CLoy1CRDlfwvBH-1t_xR1CFFB5bi_U',
     title: {
@@ -129,6 +139,7 @@ Mua sắm & siêu thị:
 
 Xe cộ: gửi xe máy trong nhà miễn phí. Ô tô: bãi đỗ gần nhà có phí — liên hệ host.
 Nước nóng: có video hướng dẫn dùng nước nóng (VIDEO: hot-water).
+Máy lạnh (điều hòa): có video hướng dẫn cách mở và dùng máy lạnh (VIDEO: aircon).
 Tiện nghi mọi phòng: TV, điều hòa riêng, phòng tắm riêng, tủ quần áo, bàn làm việc, máy sấy tóc.`;
 
 export const BRANCHES: Branch[] = [

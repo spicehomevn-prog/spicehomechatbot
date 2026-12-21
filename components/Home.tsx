@@ -6,7 +6,7 @@ import { UI, type Strings } from '@/lib/i18n.ts';
 import LangToggle from './LangToggle';
 import Mascot, { MOOD_MS } from './Mascot';
 import type { SheetId } from './InfoSheets';
-import { IconArrow, IconBowl, IconChat, IconCheck, IconCopy, IconKey, IconLaundry, IconRules, IconShower, IconWifi } from './Icons';
+import { IconArrow, IconBowl, IconChat, IconCheck, IconCopy, IconKey, IconLaundry, IconRules, IconShower, IconSnow, IconWifi } from './Icons';
 
 interface Props {
   lang: Lang;
@@ -26,6 +26,7 @@ const CARDS: Card[] = [
   { key: 'laundry', icon: IconLaundry, title: 'cardLaundry', sub: 'cardLaundrySub', sheet: 'laundry' },
   { key: 'rules', icon: IconRules, title: 'cardRules', sub: 'cardRulesSub', sheet: 'rules' },
   { key: 'hotwater', icon: IconShower, title: 'cardHotWater', sub: 'cardHotWaterSub', sheet: 'hotwater' },
+  { key: 'aircon', icon: IconSnow, title: 'cardAircon', sub: 'cardAirconSub', sheet: 'aircon' },
   { key: 'contact', icon: IconChat, title: 'cardContact', sub: 'cardContactSub', sheet: 'contact' },
 ];
 
@@ -116,7 +117,7 @@ export default function Home({ lang, branch, room, onChangeLang, onPickRoom, onO
               return href ? (
                 <a key={key} href={href} target="_blank" rel="noopener noreferrer" className={cardCls}>{inner}</a>
               ) : (
-                <button key={key} type="button" onClick={() => onOpenSheet(sheet!)} className={cardCls}>{inner}</button>
+                <button key={key} type="button" onClick={() => onOpenSheet(sheet!)} className={`${cardCls} last:odd:col-span-2`}>{inner}</button>
               );
             })}
           </div>

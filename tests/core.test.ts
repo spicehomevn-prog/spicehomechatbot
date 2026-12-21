@@ -43,6 +43,11 @@ test('prompt for cs1 room 203 has its wifi and no projector', () => {
   assert.match(p, /VIDEO: hot-water/);
 });
 
+test('air conditioner video is offered in both branches', () => {
+  assert.equal(parseReply('Xem video nhé\nVIDEO: aircon', true).video, 'aircon');
+  for (const b of BRANCHES) assert.match(buildSystemPrompt(b, null, 'vi'), /VIDEO: aircon/);
+});
+
 test('every room has wifi and every video id is set', () => {
   for (const b of BRANCHES) {
     assert.ok(b.rooms.length > 0);
