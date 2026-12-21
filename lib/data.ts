@@ -65,6 +65,10 @@ export const VIDEOS: Record<VideoKey, { driveId: string; title: L }> = {
   },
 };
 
+/** Rooms with the Daikin air conditioner shown in the 'aircon' video. */
+const DAIKIN_ROOMS = ['101', '102', '201'];
+export const hasAirconVideo = (room: Room | null) => !!room && DAIKIN_ROOMS.includes(room.no);
+
 export const driveEmbed = (key: VideoKey) => `https://drive.google.com/file/d/${VIDEOS[key].driveId}/preview`;
 export const driveView = (key: VideoKey) => `https://drive.google.com/file/d/${VIDEOS[key].driveId}/view`;
 
@@ -139,7 +143,6 @@ Mua sắm & siêu thị:
 
 Xe cộ: gửi xe máy trong nhà miễn phí. Ô tô: bãi đỗ gần nhà có phí — liên hệ host.
 Nước nóng: có video hướng dẫn dùng nước nóng (VIDEO: hot-water).
-Máy lạnh (điều hòa): có video hướng dẫn cách mở và dùng máy lạnh (VIDEO: aircon).
 Tiện nghi mọi phòng: TV, điều hòa riêng, phòng tắm riêng, tủ quần áo, bàn làm việc, máy sấy tóc.`;
 
 export const BRANCHES: Branch[] = [

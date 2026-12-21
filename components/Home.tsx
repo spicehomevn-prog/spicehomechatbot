@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState, type ComponentType } from 'react';
 import type { Branch, Lang, Room } from '@/lib/types.ts';
-import { LOCAL_GUIDE_URL } from '@/lib/data.ts';
+import { LOCAL_GUIDE_URL, hasAirconVideo } from '@/lib/data.ts';
 import { UI, type Strings } from '@/lib/i18n.ts';
 import LangToggle from './LangToggle';
 import Mascot, { MOOD_MS } from './Mascot';
@@ -104,7 +104,7 @@ export default function Home({ lang, branch, room, onChangeLang, onPickRoom, onO
 
           <h2 className="mx-0.5 mb-2.5 mt-5 text-[11px] font-semibold uppercase tracking-[.16em] text-muted">{t.needs}</h2>
           <div className="grid grid-cols-2 gap-2.5">
-            {CARDS.map(({ key, icon: Icon, title, sub, sheet, href }) => {
+            {CARDS.filter(c => c.key !== 'aircon' || hasAirconVideo(room)).map(({ key, icon: Icon, title, sub, sheet, href }) => {
               const inner = (
                 <>
                   <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent-soft text-accent"><Icon size={19} /></span>

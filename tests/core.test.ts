@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseReply } from '../lib/reply.ts';
 import { buildSystemPrompt } from '../lib/prompt.ts';
-import { BRANCHES, VIDEOS, findBranch, findRoom } from '../lib/data.ts';
+import { BRANCHES, VIDEOS, findBranch, findRoom, hasAirconVideo } from '../lib/data.ts';
 import { UI } from '../lib/i18n.ts';
 
 test('parseReply extracts SEARCH marker', () => {
@@ -43,9 +43,18 @@ test('prompt for cs1 room 203 has its wifi and no projector', () => {
   assert.match(p, /VIDEO: hot-water/);
 });
 
-test('air conditioner video is offered in both branches', () => {
+test('air conditioner video is offered only in the Daikin rooms 101, 102, 201', () => {
   assert.equal(parseReply('Xem video nhé\nVIDEO: aircon', true).video, 'aircon');
-  for (const b of BRANCHES) assert.match(buildSystemPrompt(b, null, 'vi'), /VIDEO: aircon/);
+  const withVideo: string[] = [];
+  for (const b of BRANCHES) {
+    assert.doesNotMatch(buildSystemPrompt(b, null, 'vi'), /aircon|Daikin/);
+    for (const r of b.rooms) {
+      const offered = /VIDEO: aircon/.test(buildSystemPrompt(b, r, 'vi'));
+      assert.equal(offered, hasAirconVideo(r), r.no);
+      if (offered) withVideo.push(r.no);
+    }
+  }
+  assert.deepEqual(withVideo.sort(), ['101', '102', '201']);
 });
 
 test('every room has wifi and every video id is set', () => {
