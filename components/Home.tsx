@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState, type ComponentType } from 'react';
 import type { Branch, Lang, Room } from '@/lib/types.ts';
-import { LOCAL_GUIDE_URL, hasAirconVideo } from '@/lib/data.ts';
+import { DEFAULT_BANNER, LOCAL_GUIDE_URL, hasAirconVideo } from '@/lib/data.ts';
 import { UI, type Strings } from '@/lib/i18n.ts';
 import LangToggle from './LangToggle';
 import Mascot, { MOOD_MS } from './Mascot';
@@ -65,7 +65,7 @@ export default function Home({ lang, branch, room, onChangeLang, onPickRoom, onO
     <main className="fullh relative mx-auto flex max-w-md flex-col overflow-hidden bg-bg sm:border-x sm:border-line">
       <div className="thin-scroll flex-1 overflow-y-auto pb-36">
         {/* Hero */}
-        <div className="relative h-[230px] bg-dark bg-[url('/images/house.jpg')] bg-cover bg-center">
+        <div className="relative h-[230px] bg-dark bg-cover bg-center" style={{ backgroundImage: `url(${branch?.banner ?? DEFAULT_BANNER})` }}>
           <div className="absolute inset-0 bg-gradient-to-b from-dark/30 via-dark/5 to-dark/70" />
           <div className="absolute left-4 right-4 top-[max(0.75rem,env(safe-area-inset-top))] flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -125,7 +125,7 @@ export default function Home({ lang, branch, room, onChangeLang, onPickRoom, onO
       </div>
 
       {/* Ask bar */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-bg via-bg/90 to-transparent px-3 pb-[max(0.875rem,env(safe-area-inset-bottom))] pt-14">
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-bg via-bg/90 to-transparent px-3 pb-[max(0.875rem,env(safe-area-inset-bottom))] pt-14">
         <div className="relative">
         <Mascot mood={waving ? 'wave' : 'idle'} size={72} className="absolute -top-[58px] left-3 z-10" />
         <button type="button" onClick={onOpenChat} className="tap pointer-events-auto relative flex h-14 w-full items-center gap-3 rounded-full border border-line bg-surface pl-5 pr-1.5 text-left shadow-float hover:border-accent/60">

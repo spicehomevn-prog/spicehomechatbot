@@ -65,6 +65,8 @@ export const VIDEOS: Record<VideoKey, { driveId: string; title: L }> = {
   },
 };
 
+export const DEFAULT_BANNER = '/images/house.jpg';
+
 /** Rooms with the Daikin air conditioner shown in the 'aircon' video. */
 const DAIKIN_ROOMS = ['101', '102', '201'];
 export const hasAirconVideo = (room: Room | null) => !!room && DAIKIN_ROOMS.includes(room.no);
@@ -148,6 +150,7 @@ Tiện nghi mọi phòng: TV, điều hòa riêng, phòng tắm riêng, tủ qu�
 export const BRANCHES: Branch[] = [
   {
     id: 'cs1',
+    banner: '/images/banner-cs1.jpg',
     name: { vi: 'SpiceHome Cơ sở 1', en: 'SpiceHome Branch 1', zh: 'SpiceHome 一号店', ja: 'SpiceHome 1号館', ko: 'SpiceHome 1지점' },
     short: { vi: 'Cơ sở 1', en: 'Branch 1', zh: '一号店', ja: '1号館', ko: '1지점' },
     address: '124 Trần Hữu Trang, Phú Nhuận, TP.HCM',
@@ -175,6 +178,7 @@ Giặt đồ: khu tự giặt phơi miễn phí ở ban công lầu 2. Máy gi�
   },
   {
     id: 'cs2',
+    banner: DEFAULT_BANNER,
     name: { vi: 'SpiceHome Cơ sở 2', en: 'SpiceHome Branch 2', zh: 'SpiceHome 二号店', ja: 'SpiceHome 2号館', ko: 'SpiceHome 2지점' },
     short: { vi: 'Cơ sở 2', en: 'Branch 2', zh: '二号店', ja: '2号館', ko: '2지점' },
     address: '128/4/3 Trần Hữu Trang, Phú Nhuận, TP.HCM',
