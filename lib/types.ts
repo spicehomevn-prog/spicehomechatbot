@@ -18,8 +18,6 @@ export interface Branch {
   short: L;
   address: string;
   mapsUrl: string;
-  /** Home screen banner photo. */
-  banner: string;
   rooms: Room[];
   checkinVideo: VideoKey;
   /** How the guest gets in, when it differs from the default door-code message. */

@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState, type ComponentType } from 'react';
 import type { Branch, Lang, Room } from '@/lib/types.ts';
-import { DEFAULT_BANNER, LOCAL_GUIDE_URL, hasAirconVideo } from '@/lib/data.ts';
+import { LOCAL_GUIDE_URL, bannerFor, hasAirconVideo } from '@/lib/data.ts';
 import { UI, type Strings } from '@/lib/i18n.ts';
 import LangToggle from './LangToggle';
 import Mascot, { MOOD_MS } from './Mascot';
@@ -65,7 +65,7 @@ export default function Home({ lang, branch, room, onChangeLang, onPickRoom, onO
     <main className="fullh relative mx-auto flex max-w-md flex-col overflow-hidden bg-bg sm:border-x sm:border-line">
       <div className="thin-scroll flex-1 overflow-y-auto pb-36">
         {/* Hero */}
-        <div className="relative h-[230px] bg-dark bg-cover bg-center" style={{ backgroundImage: `url(${branch?.banner ?? DEFAULT_BANNER})` }}>
+        <div className="relative h-[230px] bg-dark bg-cover bg-center" style={{ backgroundImage: `url(${bannerFor(room)})` }}>
           <div className="absolute inset-0 bg-gradient-to-b from-dark/30 via-dark/5 to-dark/70" />
           <div className="absolute left-4 right-4 top-[max(0.75rem,env(safe-area-inset-top))] flex items-center justify-between">
             <div className="flex items-center gap-2">

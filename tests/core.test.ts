@@ -1,8 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import { parseReply } from '../lib/reply.ts';
 import { buildSystemPrompt } from '../lib/prompt.ts';
-import { BRANCHES, VIDEOS, findBranch, findRoom, hasAirconVideo } from '../lib/data.ts';
+import { BRANCHES, VIDEOS, findBranch, findRoom, bannerFor, hasAirconVideo } from '../lib/data.ts';
 import { UI } from '../lib/i18n.ts';
 
 test('parseReply extracts SEARCH marker', () => {
@@ -63,6 +64,12 @@ test('every room has wifi and every video id is set', () => {
     for (const r of b.rooms) assert.ok(r.wifiName && r.wifiPass, `${b.id} ${r.no}`);
   }
   for (const v of Object.values(VIDEOS)) assert.ok(v.driveId.length > 20);
+});
+
+test('every room has its own cover photo file', () => {
+  const rooms = BRANCHES.flatMap(b => b.rooms);
+  for (const r of [...rooms, null]) assert.ok(existsSync(`public${bannerFor(r)}`), r?.no ?? 'default');
+  assert.equal(new Set(rooms.map(bannerFor)).size, rooms.length);
 });
 
 test('findRoom returns null for unknown room', () => {
